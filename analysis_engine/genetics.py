@@ -65,6 +65,8 @@ def genomic_relationship_matrix(genotypes: pd.DataFrame, animal_col="animal_id",
     """VanRaden-style G from diploid 0/1/2 dosage; missing dosages are mean-imputed."""
     if animal_col not in genotypes:
         raise KeyError(f"Missing animal identifier column: {animal_col}")
+    if genotypes[animal_col].isna().any() or genotypes[animal_col].astype(str).str.strip().eq("").any():
+        raise ValueError("Genotype animal identifiers must be non-empty.")
     if genotypes[animal_col].astype(str).duplicated().any():
         raise ValueError("Genotype animal identifiers must be unique.")
     ids = genotypes[animal_col].astype(str).tolist()
