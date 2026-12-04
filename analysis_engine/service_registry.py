@@ -6,7 +6,7 @@ remain distinct and are named explicitly to prevent accidental substitution.
 """
 from __future__ import annotations
 
-SERVICE_MAP = {
+SERVICE_MAP = {\n    # Phase 14 genetic evaluation (relationship-data dependent)\n    "validate_pedigree": ("analysis_engine.genetics", "validate_pedigree"),\n    "pedigree_relationship_matrix": ("analysis_engine.genetics", "numerator_relationship_matrix"),\n    "genomic_relationship_matrix": ("analysis_engine.genetics", "genomic_relationship_matrix"),\n    "conditional_blup": ("analysis_engine.genetics", "solve_blup"),\n    "selection_index": ("analysis_engine.genetics", "build_selection_index"),
     # Data quality and provenance
     "dataframe_fingerprint": ("analysis_engine.data_provenance", "dataframe_fingerprint"),
     "run_quality_control": ("analysis_engine.quality_control", "run_quality_control"),
