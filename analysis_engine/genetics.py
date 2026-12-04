@@ -92,7 +92,7 @@ def genomic_relationship_matrix(genotypes: pd.DataFrame, animal_col="animal_id",
     return pd.DataFrame((G + G.T) / 2, index=ids, columns=ids)
 
 
-def solve_blup(y: pd.Series, relationship: pd.DataFrame, *, fixed_effects: pd.DataFrame | None = None,
+def solve_blup(y: pd.DataFrame, relationship: pd.DataFrame, *, fixed_effects: pd.DataFrame | None = None,
                animal_col="animal_id", outcome_col="phenotype", variance_ratio=1.0) -> dict:
     """Solve single-trait Henderson MME with known lambda=sigma_e²/sigma_a².
 
