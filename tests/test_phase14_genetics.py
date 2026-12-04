@@ -56,3 +56,12 @@ def test_selection_index_requires_explicit_complete_ebvs():
     assert result.iloc[0]["animal_id"] == "A"
     with pytest.raises(KeyError):
         build_selection_index(d, {"milk_prediction":1.0})
+
+
+def test_genetic_services_are_registered():
+    from analysis_engine.service_registry import get_service, service_names
+    names = set(service_names())
+    required = {"validate_pedigree", "pedigree_relationship_matrix", "genomic_relationship_matrix", "conditional_blup", "selection_index"}
+    assert required.issubset(names)
+    for name in required:
+        assert callable(get_service(name))
