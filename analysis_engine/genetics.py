@@ -48,7 +48,7 @@ def numerator_relationship_matrix(pedigree: pd.DataFrame, animal_col="animal_id"
     ids = p[animal_col].tolist()
     idx = {a: i for i, a in enumerate(ids)}
     A = np.zeros((len(ids), len(ids)), dtype=float)
-    for i, row in p.iterrows():
+    for i, (_, row) in enumerate(p.iterrows()):
         sire, dam = row[sire_col], row[dam_col]
         si, di = idx.get(sire), idx.get(dam)
         if si is not None:
