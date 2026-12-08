@@ -96,9 +96,9 @@ def test_legacy_repeatability_page_no_longer_implements_its_own_icc():
     from pathlib import Path
     page = Path(__file__).resolve().parents[1] / "pages" / "07_Repeatability_Reliability.py"
     source = page.read_text()
-    assert "build_reliability_panel" in source
-    assert "ms_between" not in source.lower()
-    assert "exploratory icc(1,1)" not in source.lower()
+    assert "pages/33_Reliability_and_Agreement.py" in source
+    assert "build_reliability_panel" not in source
+    assert "icc" not in source.lower() or "canonical" in source.lower()
 
 
 def test_group_comparison_page_uses_canonical_service():

@@ -135,6 +135,8 @@ with st.sidebar:
         selected_label=st.selectbox('Switch active dataset',list(labels),index=list(labels).index(default_label),key='dataset_switcher')
         selected_key=labels[selected_label]
         if selected_key != current:
+            from platform_core.workspace_session import clear_dataset_analysis_state
+            clear_dataset_analysis_state(st.session_state)
             item=catalogue[selected_key]
             st.session_state['data']=item['data']; st.session_state['data_name']=item['name']; st.session_state['species']=item['species']
             st.session_state['roles']=infer_species_roles(item['data'].columns,item['species']); st.session_state['active_dataset_key']=selected_key

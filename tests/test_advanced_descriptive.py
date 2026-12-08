@@ -52,3 +52,16 @@ def test_animal_aggregation_and_categorical_frequency():
     freq = categorical_frequency(df, "breed")
     assert freq["n"].sum() == 3
     assert np.isclose(freq["percent"].sum(), 100)
+
+
+def test_extended_descriptive_statistics_reuses_canonical_shape_diagnostics():
+    from analysis_engine.phenotype_validation import distribution_diagnostics
+    from analysis_engine.metrics import descriptive_table
+    df = pd.DataFrame({"x": [1.0, 2.0, 3.0, 4.0, 50.0, np.inf, np.nan]})
+    extended = descriptive_statistics(df, ["x"]).iloc[0]
+    canonical = distribution_diagnostics(pd.DataFrame({"x": df.x.replace([np.inf, -np.inf], np.nan)}), "x")
+    compatibility = descriptive_table(df, ["x"]).iloc[0]
+    assert extended["mean"] == canonical["mean"]
+    assert extended["skewness"] == canonical["skewness"]
+    assert extended["iqr_flag_n"] == canonical["iqr_outlier_n"]
+    assert compatibility["mean"] == extended["mean"]

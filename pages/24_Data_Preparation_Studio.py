@@ -8,6 +8,10 @@ st.set_page_config(page_title="Data preparation studio | Methane Phenotype Analy
 require_principal()
 render_sidebar_navigation()
 header("Data preparation studio","Create an auditable analysis copy while preserving the source dataset. Cleaning decisions are explicit and reversible within this session.",badge="DATA GOVERNANCE")
+st.caption("Start by mapping animal IDs and methane variables, then run central QC before applying any preparation operation.")
+link_a, link_b = st.columns(2)
+with link_a: st.page_link("pages/01b_Data_Import_and_Mapping.py", label="Map animal ID and phenotype variables", icon="📥", use_container_width=True)
+with link_b: st.page_link("pages/01_Data_Quality_QC_Centre.py", label="Run central data quality checks", icon="🧹", use_container_width=True)
 
 df=st.session_state.get("data")
 if df is None:

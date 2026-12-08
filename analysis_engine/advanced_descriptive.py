@@ -17,11 +17,14 @@ def numeric_vector(series: pd.Series) -> pd.Series:
 
 
 def descriptive_statistics(df: pd.DataFrame, columns: list[str], confidence: float = .95) -> pd.DataFrame:
-    """Return distribution-aware summaries with explicit valid/missing counts."""
+    """Return extended summaries while reusing canonical phenotype shape diagnostics."""
+    from .phenotype_validation import distribution_diagnostics
     rows = []
     alpha = 1.0 - float(confidence)
     for col in columns:
         raw = pd.to_numeric(df[col], errors="coerce").replace([np.inf, -np.inf], np.nan)
+        clean_frame = pd.DataFrame({col: raw})
+        diag = distribution_diagnostics(clean_frame, col) if raw.notna().any() else None
         x = raw.dropna().astype(float)
         n = int(x.size)
         row = {
@@ -32,29 +35,23 @@ def descriptive_statistics(df: pd.DataFrame, columns: list[str], confidence: flo
         }
         if n:
             a = x.to_numpy()
-            q = np.quantile(a, [.01, .05, .25, .5, .75, .95, .99])
-            mean = float(np.mean(a))
-            sd = float(np.std(a, ddof=1)) if n > 1 else np.nan
+            sd = diag["sd"]
             se = sd / np.sqrt(n) if n > 1 else np.nan
             tcrit = stats.t.ppf(1 - alpha / 2, n - 1) if n > 1 else np.nan
             mad = float(stats.median_abs_deviation(a, scale="normal"))
-            iqr = float(q[4] - q[2])
-            iqr_flag = (a < q[2] - 1.5 * iqr) | (a > q[4] + 1.5 * iqr) if iqr > 0 else np.zeros(n, bool)
-            med = float(q[3])
-            mad_flag = np.abs(a - med) > (3.5 * mad) if mad > 0 else np.zeros(n, bool)
+            mad_flag = np.abs(a - diag["median"]) > (3.5 * mad) if mad > 0 else np.zeros(n, bool)
             row.update({
-                "mean": mean, "sd": sd, "se_mean": se,
-                "mean_ci_lower": mean - tcrit * se if n > 1 else np.nan,
-                "mean_ci_upper": mean + tcrit * se if n > 1 else np.nan,
-                "cv_pct": float(sd / abs(mean) * 100) if np.isfinite(sd) and mean != 0 else np.nan,
-                "median": med, "mad_normalised": mad, "iqr": iqr,
-                "p01": float(q[0]), "p05": float(q[1]), "q1": float(q[2]),
-                "q3": float(q[4]), "p95": float(q[5]), "p99": float(q[6]),
-                "minimum": float(np.min(a)), "maximum": float(np.max(a)),
-                "range": float(np.max(a) - np.min(a)),
-                "skewness": float(stats.skew(a, bias=False)) if n >= 3 and np.std(a) > 0 else np.nan,
-                "excess_kurtosis": float(stats.kurtosis(a, bias=False)) if n >= 4 and np.std(a) > 0 else np.nan,
-                "iqr_flag_n": int(iqr_flag.sum()), "iqr_flag_pct": float(iqr_flag.mean() * 100),
+                "mean": diag["mean"], "sd": sd, "se_mean": se,
+                "mean_ci_lower": diag["mean"] - tcrit * se if n > 1 else np.nan,
+                "mean_ci_upper": diag["mean"] + tcrit * se if n > 1 else np.nan,
+                "cv_pct": diag["cv_pct"], "median": diag["median"],
+                "mad_normalised": mad, "iqr": float(diag["q3"] - diag["q1"]),
+                "p01": diag["p01"], "p05": diag["p05"], "q1": diag["q1"],
+                "q3": diag["q3"], "p95": diag["p95"], "p99": diag["p99"],
+                "minimum": diag["min"], "maximum": diag["max"],
+                "range": float(diag["max"] - diag["min"]),
+                "skewness": diag["skewness"], "excess_kurtosis": diag["kurtosis_excess"],
+                "iqr_flag_n": diag["iqr_outlier_n"], "iqr_flag_pct": diag["iqr_outlier_pct"],
                 "mad_flag_n": int(mad_flag.sum()), "mad_flag_pct": float(mad_flag.mean() * 100),
             })
         else:

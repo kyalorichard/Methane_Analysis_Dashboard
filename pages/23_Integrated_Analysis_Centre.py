@@ -164,6 +164,10 @@ if result:
     st.divider()
     st.subheader("4. Results")
     summary=result["summary"]; manifest=result["manifest"]
+    result_contract = result.get("result_contract")
+    if result_contract:
+        st.caption(f"Standard result · {result_contract['method']} · {result_contract['status']} · {result_contract['provenance'].get('n_animals') or 'Animal count unavailable'} independent animals")
+        for warning in result_contract.get("warnings", []): st.warning(warning)
     metric_row([
         ("VALID OBSERVATIONS",f"{summary['phenotype_distribution']['n_valid']:,}","Selected phenotype"),
         ("MISSING PHENOTYPE",f"{summary['phenotype_distribution']['missing_pct']:.2f}%","Selected phenotype"),

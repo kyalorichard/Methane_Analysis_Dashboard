@@ -1,17 +1,22 @@
 # Methane Phenotype Analytics — Updated Professional Release
 
-**Build:** `2026.11.26-professional-refactor`
+**Build:** `2026.12.08-unified-analytical-engine-phase17`
 
 ## What changed
 
-- Workflow-led primary navigation with overlapping/older workbenches moved into an Advanced / Compatibility section.
+- Eight-stage primary navigation with 18 primary destinations; 23 optional specialist/legacy destinations remain reachable in a collapsed section. Overlapping legacy pages are not promoted as separate main workspaces.
 - A professional study overview with animal-level structure, repeated-animal counts, non-finite values, duplicate rows and recommended next steps.
 - Canonical reliability engine in `analysis_engine/reliability.py` for subject–occasion panel construction, balanced-panel ICC, unbalanced long-format ICC(1,1), Bland–Altman agreement and within/between-subject variance.
 - Existing `advanced.py` and `release6.py` function names retained as compatibility adapters so older pages and integrations continue to work.
-- Page 07 is now for within-animal trajectories; formal ICC estimation is centralised in Page 33.
+- The former Page 07 repeatability interface is now a compatibility redirect; formal ICC, repeatability and agreement are maintained in Page 33.
 - Page 08 uses the shared group-comparison service and defaults to animal-level aggregation when an animal ID is available.
 - New project uploads retain original source bytes separately from canonical Parquet, with independent SHA-256 checksums and an authorized original-file download.
 - Functional ownership audit and additional regression tests.
+- Versioned common analysis-result contract for method, estimand, provenance, validation, diagnostics, tables, warnings and scientific caveats.
+- Canonical descriptive statistics are now reused by the legacy metrics API and the integrated analysis workflow.
+- Animal-level phenotypic BLUP extraction from the canonical random-intercept mixed model, with conditional uncertainty and shrinkage diagnostics.
+- Guarded BLUP-to-ML proxy workflow embedded in the existing Unified Research Model Lab; no additional page/workspace was created.
+- Guided eight-step pathway rewritten in plain language for non-technical users, with progress indicators tied to actual session results.
 
 ## Install and run (Windows PowerShell)
 
@@ -47,7 +52,15 @@ pytest -q
 python tools/audit_functional_overlaps.py
 ```
 
-The review environment did not have `pyarrow` or Streamlit installed. The Parquet tests therefore could not execute there, and a live browser smoke test could not be run. Both are declared in `requirements.txt`; install dependencies before local launch. In this environment, 135 tests passed when the Parquet-specific test file was excluded; the full suite had two failures solely because `pyarrow` was absent. Mixed-effects convergence warnings remain visible and must be reviewed rather than suppressed.
+The Phase 17 review environment did not have `pyarrow` or Streamlit installed. The Parquet-specific test file was excluded and live browser/Streamlit Cloud rendering could not be tested. In this environment, 237 tests passed with 9 existing numerical/model convergence warnings. Python compilation passed. Mixed-effects convergence warnings remain visible and must be reviewed rather than suppressed.
+
+## Phase 17 — Unified Analytical Engine (8 December 2026)
+
+- Shared calculations are exposed through the analysis service registry; descriptive summaries now use one canonical implementation.
+- Core statistical, integrated and grouped-ML outputs carry a common versioned result envelope. Some specialist legacy pages still use backward-compatible result formats and have not yet been migrated.
+- Animal BLUPs are phenotypic random-effect estimates only. Pedigree/genomic BLUP, heritability and genetic prediction are not implemented.
+- The optional BLUP → ML flow predicts model-derived phenotypic BLUP proxies. It is not genomic prediction and requires external validation before any operational use.
+- The Phase 16 sheep sample (1,740 rows; 595 animals) supported a converged random-intercept BLUP fit. Exploratory ML using recording duration, diurnality, feeding time and assessor did not show useful predictive performance (negative mean fold R² for tested Ridge and Extra Trees models).
 
 ## Important limitations
 
@@ -55,4 +68,4 @@ This release is a materially improved research dashboard and codebase, not a ful
 
 ## Updated research workflow navigation
 
-The dashboard now adopts the eight-stage navigation model. The full page-to-section mapping and navigation ownership rules are documented in `docs/RESEARCH_WORKFLOW_NAVIGATION.md`. The landing page mirrors the same eight sections for first-time users. All existing pages remain available, each in one primary navigation location.
+The dashboard uses eight primary workflow groups. All 40 page files plus `app.py` remain reachable exactly once: 18 primary destinations support the standard journey and 23 specialist/legacy destinations are grouped separately. The default path is intentionally smaller for non-technical users. See `docs/PHASE17_UNIFIED_ANALYTICAL_ENGINE_REVIEW_2026-12-08.md` for the audit, implementation and limitations.

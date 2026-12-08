@@ -18,25 +18,53 @@ from analysis_engine.ml import REGRESSORS
 from analysis_engine.research_methods import grouped_learning_curve, feature_selection_stability, external_regression_validation
 from analysis_engine.research_hardening import CLASSIFIERS
 from analysis_engine.service_registry import get_service
+from analysis_engine.validation import regression_metrics_result, classification_metrics_result
 
 render_sidebar_navigation()
 header("Unified Research Model Lab", "Integrated workflows for regression prediction, phenotype classification, model validation, explainability and independent-cohort assessment.")
-st.page_link(
-    "pages/38_Conventional_vs_ML_Comparison.py",
-    label="Open matched conventional-versus-ML comparison",
-    icon="⚖️",
-)
-st.page_link(
-    "pages/09_Explainability.py",
-    label="Open held-out permutation importance (specialist method)",
-    icon="🔎",
-)
-st.divider()
 cfg=load_active_settings(st.session_state); comparison_cfg=cfg.get("comparison", {})
 df=get_data(); roles=get_roles(df); nums=numeric_cols(df)
 if len(df)<10:
     st.warning("Load a dataset with sufficient observations before running advanced ML workflows.")
     st.stop()
+
+# BLUP-to-ML bridge is embedded here so it does not create another workspace.
+with st.expander("Animal BLUP → ML integration (optional)", expanded=False):
+    blup_result = st.session_state.get("animal_blup_result")
+    if not blup_result:
+        st.info("First estimate animal phenotypic BLUPs in Statistical models & animal BLUPs. The result will appear here automatically.")
+    else:
+        st.warning("This workflow predicts model-derived phenotypic BLUP proxies. It is not genomic prediction, breeding-value estimation, heritability analysis or proof of genetic merit.")
+        blup_animal = blup_result.get("parameters", {}).get("animal_id")
+        fixed_used = set(blup_result.get("parameters", {}).get("fixed_effects", []))
+        blup_target = "animal_random_effect_blup"
+        session_used = blup_result.get("parameters", {}).get("session_col")
+        candidate_features = [c for c in df.columns if c not in ({blup_animal, blup_result.get("parameters", {}).get("outcome"), session_used} | fixed_used)]
+        candidate_features = [c for c in candidate_features if df[c].nunique(dropna=True) > 1]
+        if not blup_animal or blup_animal not in df.columns:
+            st.error("The animal identifier used to estimate BLUPs is not available in the active dataset. Re-estimate BLUPs for this dataset.")
+        elif not candidate_features:
+            st.info("No eligible predictors remain after excluding BLUP-model fixed effects and the outcome.")
+        else:
+            blup_features = st.multiselect("Animal-level predictors (must not be BLUP-model fixed effects)", candidate_features,
+                default=[c for c in candidate_features if pd.api.types.is_numeric_dtype(df[c])][:5], key="blup_ml_predictors")
+            blup_models = st.multiselect("Models", list(REGRESSORS), default=[m for m in ["Ridge", "Extra Trees", "Random Forest"] if m in REGRESSORS], key="blup_ml_models")
+            if st.button("Run grouped ML on animal BLUP proxies", type="primary", key="run_blup_ml"):
+                try:
+                    frame = get_service("blup_ml_frame")(df, blup_result, blup_animal, blup_features)
+                    ml_result = get_service("grouped_regression_result")(
+                        frame, blup_target, blup_features, blup_animal,
+                        n_splits=min(5, frame[blup_animal].nunique()),
+                        selected_models=blup_models, settings=cfg)
+                    st.session_state["blup_ml_result"] = ml_result
+                except Exception as exc:
+                    st.error(f"BLUP-to-ML analysis failed: {type(exc).__name__}: {exc}")
+            ml_result = st.session_state.get("blup_ml_result")
+            if ml_result:
+                st.caption(f"Validation: {ml_result['validation'].get('strategy')} · Group: {ml_result['validation'].get('group_column')} · Animals: {ml_result['provenance'].get('n_animals')}")
+                st.dataframe(ml_result["tables"]["model_metrics"], use_container_width=True, hide_index=True)
+                st.download_button("Download BLUP-proxy ML metrics", ml_result["tables"]["model_metrics"].to_csv(index=False).encode(), "blup_proxy_grouped_ml_metrics.csv", "text/csv")
+                for caveat in ml_result["scientific_caveats"]: st.caption(f"• {caveat}")
 
 st.info("All internal validation workflows keep animal records together. If animals are clustered within herds, farms or sites, use the highest independent sampling unit as the grouping variable. These analyses are predictive, not causal.")
 
@@ -92,12 +120,18 @@ with regression_tab:
                 df, outcome, features, animal, regression_folds,
                 selected_models=regression_selection, settings=cfg,
             )
+            standard_result = regression_metrics_result(df, outcome, features, animal, result, regression_folds)
+            standard_result["parameters"]["selected_models"] = regression_selection
             st.session_state["ml_benchmark_results"] = result
+            st.session_state["ml_benchmark_result_contract"] = standard_result
             st.session_state["ml_benchmark_selection"] = regression_selection
         except Exception as exc:
             st.error(f"Grouped regression benchmark failed: {exc}")
     regression_result = st.session_state.get("ml_benchmark_results")
     if regression_result is not None:
+        standard_result = st.session_state.get("ml_benchmark_result_contract")
+        if standard_result:
+            st.caption(f"Standard result · {standard_result['method']} · {standard_result['provenance']['n_animals']} animals · {standard_result['status']}")
         st.dataframe(regression_result, use_container_width=True, hide_index=True)
         st.download_button("Download grouped regression metrics",
             regression_result.to_csv(index=False).encode("utf-8"),
@@ -247,10 +281,18 @@ with classification_tab:
         if st.button("Run animal-grouped classification benchmark",key="r62_class_run",disabled=not class_models):
             try:
                 scores,matrices,labels=get_service("grouped_classification")(df,class_target,features,animal,selected_models=class_models,n_splits=5,seed=int(seed))
+                standard_result = classification_metrics_result(df, class_target, features, animal, scores, matrices, labels, 5)
+                standard_result["parameters"]["selected_models"] = class_models
+                standard_result["parameters"]["random_seed"] = int(seed)
                 st.session_state["r62_classification"]=(scores,matrices,labels)
+                st.session_state["r62_classification_contract"] = standard_result
             except Exception as e: st.error(str(e))
         if "r62_classification" in st.session_state:
-            scores,matrices,labels=st.session_state["r62_classification"]; st.dataframe(scores,use_container_width=True,hide_index=True)
+            scores,matrices,labels=st.session_state["r62_classification"]
+            class_contract = st.session_state.get("r62_classification_contract")
+            if class_contract:
+                st.caption(f"Standard result · {class_contract['method']} · {class_contract['status']} · {class_contract['provenance'].get('n_animals')} animals")
+            st.dataframe(scores,use_container_width=True,hide_index=True)
             st.download_button("Download classification metrics",scores.to_csv(index=False).encode(),"grouped_classification_benchmark.csv")
             for name,matrix in matrices.items():
                 st.markdown(f"**{name} — confusion matrix**"); st.dataframe(matrix,use_container_width=True)

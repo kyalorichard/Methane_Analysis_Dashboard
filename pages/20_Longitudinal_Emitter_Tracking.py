@@ -48,6 +48,7 @@ try:
         df, animal_col, round_col, phenotype, tail_percent, aggregation, int(min_records)
     )
     transitions, persistence = emitter_persistence_summary(assignments, animal_col, round_col)
+    st.session_state["longitudinal_emitter_analysis_completed"] = True
 except Exception as exc:
     st.error(f"Unable to classify longitudinal emitters: {exc}")
     st.stop()

@@ -14,20 +14,20 @@ streamlit run app.py
 
 The sidebar allows CSV/Excel upload and includes an optional starter dataset: `data/ICARDA_sheep_methane_phenotypes.csv`.
 
+
+## Phase 17 — Unified Analytical Engine and end-to-end usability
+
+The primary sidebar now follows eight user-facing stages, with optional specialist/legacy methods grouped separately. Shared descriptive calculations and core model outputs use a common service/result contract. The Statistical Models page now includes animal-level **phenotypic BLUP** extraction, and the Unified Research Model Lab contains an optional BLUP-to-ML proxy workflow. These BLUPs are not genetic breeding values: pedigree/genomic relationships, heritability and genetic prediction are not implemented. See `docs/PHASE17_UNIFIED_ANALYTICAL_ENGINE_REVIEW_2026-12-08.md` for the audit, test results and remaining production checks.
+
 ## Phase 4 — Longitudinal and repeated-measures analytics
 
 The Longitudinal Analysis workspace now supports long-format Gaussian mixed-effects models for unbalanced animal records, numeric or date-derived elapsed time, random intercepts and optional animal-specific linear time slopes, linear or cubic-spline population trends, and treatment/group-by-time interactions. It reports complete-case exclusions, unequal visit counts, irregular time spacing, population-average fitted trajectories with 95% confidence intervals, residual diagnostic screens, and ML-based AIC/BIC sensitivity comparisons. Predictions are population means (not individual-animal prediction intervals); the workflow does not impute missing values or infer causal treatment effects. See `docs/PHASE4_LONGITUDINAL_REPEATED_MEASURES.md` for estimands, assumptions and interpretation boundaries.
 
 ## Modules and navigation
 
-The sidebar groups the research tools into:
-- **Workspace:** Overview, guided workflow, integrated analysis centre, projects and datasets.
-- **Data preparation:** Data management/QC, data preparation studio, species protocol configuration and custom phenotype builder.
-- **Explore and validate:** Descriptive analysis, phenotype analysis, repeatability, group comparisons, phenotype validation, emitter reports and longitudinal emitter tracking.
-- **Model and explain:** Statistical models, ML benchmarking, clustering/PCA, explainability, longitudinal and advanced analysis, sensitivity, equivalence and phenotype scorecards.
-- **Outputs:** Reports and exports.
+The sidebar follows eight primary stages: research workspace; data preparation; phenotype discovery; statistical inference; machine learning; longitudinal and emitter analysis; advanced research; and scientific reporting. Optional specialist methods and legacy compatibility routes are grouped separately so they do not compete with the standard user journey.
 
-The guided workflow page provides a recommended sequence from data import and variable mapping through phenotype validation, modelling and reporting.
+The Guided Research Workflow provides an eight-step sequence from project setup and measurement metadata through quality control, phenotype exploration, statistical modelling/BLUP, grouped ML, longitudinal assessment and publication outputs.
 
 See `PROTOTYPE_STATUS.md` for scientific and deployment limitations.
 

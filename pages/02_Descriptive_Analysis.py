@@ -9,16 +9,20 @@ from analysis_engine.ui import (
     header, get_data, get_roles, numeric_cols, style_plotly,
     render_sidebar_navigation,
 )
-from analysis_engine.phenotype_validation import distribution_diagnostics
 from analysis_engine.phenotypes import derive_duration_normalised_phenotypes
 from analysis_engine.methane_descriptive import (
     phenotype_catalog, duration_sensitivity_profile, within_between_variability,
     protocol_strata, scientific_interpretation,
 )
-from analysis_engine.advanced_descriptive import (
-    descriptive_statistics, distribution_tests, grouped_distribution,
-    correlation_matrix, aggregate_to_animal, categorical_frequency,
-)
+from analysis_engine.service_registry import get_service
+
+distribution_diagnostics = get_service("phenotype_validation")
+descriptive_statistics = get_service("descriptive_statistics")
+distribution_tests = get_service("distribution_tests")
+grouped_distribution = get_service("grouped_distribution")
+correlation_matrix = get_service("correlation_matrix")
+aggregate_to_animal = get_service("animal_level_aggregation")
+categorical_frequency = get_service("categorical_frequency")
 
 render_sidebar_navigation()
 header(
@@ -70,6 +74,7 @@ with summary_tab:
     confidence_label = st.selectbox("Confidence interval level for mean", ["90%", "95%", "99%"], index=1)
     confidence = int(confidence_label.rstrip("%")) / 100
     summary = descriptive_statistics(analysis_df, selected, confidence=confidence)
+    st.session_state["descriptive_analysis_completed"] = True
     st.dataframe(summary, use_container_width=True, hide_index=True)
     st.download_button("Download full descriptive profile (CSV)", summary.to_csv(index=False),
                        "advanced_descriptive_profile.csv", mime="text/csv")

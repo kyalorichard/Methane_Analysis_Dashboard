@@ -149,7 +149,29 @@ def run_integrated_analysis(df: pd.DataFrame, *, dataset_name="active_dataset", 
         "package_versions":package_versions,"application_version":os.getenv("APP_VERSION") or os.getenv("GIT_COMMIT") or "unknown",
         "audit":audit,"analysis_scope":"integrated exploratory and inferential analysis"
     }
-    return {"tables":outputs,"summary":summaries,"manifest":manifest}
+    from analysis_engine.data_provenance import dataframe_fingerprint
+    from analysis_engine.result_contracts import build_analysis_result
+    ml_status = str(summaries.get("ml_status", "Not requested."))
+    contract = build_analysis_result(
+        analysis_type="integrated_research_analysis",
+        method="Integrated descriptive, animal-level, repeated-measure and optional grouped-ML workflow",
+        estimand="A coordinated set of descriptive summaries, animal-level associations, repeated-measure diagnostics and optional animal-grouped predictive estimates",
+        status="warning" if ml_status.startswith("Could not") else "completed",
+        dataset_fingerprint=dataframe_fingerprint(df), n_records=len(df),
+        n_animals=summaries.get("n_independent_animals"),
+        validation={"independent_unit": summaries.get("independent_unit"),
+                    "ml_validation": summaries.get("ml_validation", "not run")},
+        diagnostics={"dataset_audit": audit, "phenotype_distribution": phenotype,
+                     "repeatability": summaries.get("repeatability"),
+                     "group_test": summaries.get("group_test")},
+        tables=outputs, warnings=[summaries["group_test_error"]] if summaries.get("group_test_error") else [],
+        caveats=summaries["scientific_caveats"],
+        parameters={"outcome": outcome, "animal_id": animal_id, "session_col": session_col,
+                    "group_col": group_col, "covariates": covariates,
+                    "ml_features": ml_features or [], "ml_models": ml_models or [],
+                    "run_ml": run_ml, "random_seed": seed},
+    )
+    return {"tables":outputs,"summary":summaries,"manifest":manifest,"result_contract":contract}
 
 
 def build_analysis_bundle(result: dict, dataset: pd.DataFrame | None = None) -> bytes:
@@ -167,6 +189,10 @@ def build_analysis_bundle(result: dict, dataset: pd.DataFrame | None = None) -> 
             files[f"tables/{name}.csv"]=table.to_csv(index=False).encode("utf-8")
     files["manifest.json"]=json.dumps(_json_safe(result["manifest"]),indent=2).encode()
     files["summary.json"]=json.dumps(_json_safe(result["summary"]),indent=2).encode()
+    if result.get("result_contract"):
+        contract = {k: v for k, v in result["result_contract"].items() if k != "tables"}
+        contract["table_names"] = list(result["result_contract"].get("tables", {}).keys())
+        files["result_contract.json"] = json.dumps(_json_safe(contract), indent=2).encode()
     if dataset is not None:
         files["data/analysis_dataset.csv"]=dataset.to_csv(index=False).encode("utf-8")
     summary=_json_safe(result["summary"])

@@ -26,6 +26,7 @@ def test_integrated_pipeline_outputs_core_tables():
     assert "group_profile" in result["tables"]
     assert "repeatability" in result["summary"]
     assert result["manifest"]["audit"]["n_animals"]==40
+    assert result["result_contract"]["analysis_type"] == "integrated_research_analysis"
 
 
 def test_integrated_pipeline_grouped_ml():
@@ -51,6 +52,7 @@ def test_export_bundle_is_portable_zip():
         names=set(z.namelist())
         assert "analysis_results.xlsx" in names
         assert "manifest.json" in names
+        assert "result_contract.json" in names
         assert "report.html" in names
         assert "data/analysis_dataset.csv" in names
 
