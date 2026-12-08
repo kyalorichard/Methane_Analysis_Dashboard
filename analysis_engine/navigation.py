@@ -55,7 +55,6 @@ PRIMARY_NAVIGATION_GROUPS = (
     )),
     ("08 · SCIENTIFIC REPORTING", (
         ("Scientific publication & reporting suite", "pages/27_Scientific_Publication_Suite.py", "📚"),
-        ("Genetic evaluation readiness", "pages/39_Genetic_Evaluation_Readiness.py", "🧬"),
         ("Compare analysis runs", "pages/29_Analysis_Comparison.py", "🧾"),
         ("Quick reports, tables & exports", "pages/15_Reports_Exports.py", "📄"),
     )),

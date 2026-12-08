@@ -7,12 +7,6 @@ remain distinct and are named explicitly to prevent accidental substitution.
 from __future__ import annotations
 
 SERVICE_MAP = {
-    # Phase 14 genetic evaluation (relationship-data dependent)
-    "validate_pedigree": ("analysis_engine.genetics", "validate_pedigree"),
-    "pedigree_relationship_matrix": ("analysis_engine.genetics", "numerator_relationship_matrix"),
-    "genomic_relationship_matrix": ("analysis_engine.genetics", "genomic_relationship_matrix"),
-    "conditional_blup": ("analysis_engine.genetics", "solve_blup"),
-    "selection_index": ("analysis_engine.genetics", "build_selection_index"),
     # Data quality and provenance
     "dataframe_fingerprint": ("analysis_engine.data_provenance", "dataframe_fingerprint"),
     "run_quality_control": ("analysis_engine.quality_control", "run_quality_control"),

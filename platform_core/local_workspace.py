@@ -7,11 +7,15 @@ import pandas as pd
 from analysis_engine.io import dataframe_to_parquet_bytes
 from platform_core.data_governance import inspect_dataset
 
-ROOT = Path(os.getenv('LOCAL_PROJECT_STORAGE_DIR', 'data/local_workspace')).expanduser().resolve()
+APP_ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(os.getenv('LOCAL_PROJECT_STORAGE_DIR') or (APP_ROOT / 'data' / 'local_workspace')).expanduser().resolve()
 def _db_path():
     # One optional SQLite metadata file can hold workspace, settings, experiments
-    # and run-history tables. Legacy LOCAL_WORKSPACE_DB remains an explicit override.
-    return Path(os.getenv('METHANE_METADATA_DB') or os.getenv('LOCAL_WORKSPACE_DB') or 'data/methane_metadata.sqlite3').expanduser().resolve()
+    # and run-history tables. Explicit environment paths override the stable app-root default.
+    configured_path = os.getenv('METHANE_METADATA_DB') or os.getenv('LOCAL_WORKSPACE_DB')
+    if configured_path:
+        return Path(configured_path).expanduser().resolve()
+    return (APP_ROOT / 'data' / 'methane_metadata.sqlite3').resolve()
 
 DB = _db_path()
 

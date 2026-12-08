@@ -1,5 +1,6 @@
 import streamlit as st
 import os
+import hashlib
 import pandas as pd
 import numpy as np
 from pathlib import Path
@@ -57,6 +58,13 @@ def progress_step(label, completed, description=""):
                 st.caption(description)
 
 def activate(df,name,species='Sheep'):
+    # A sidebar upload is a temporary working copy until explicitly saved to a project.
+    from platform_core.workspace_session import clear_dataset_analysis_state
+    clear_dataset_analysis_state(st.session_state)
+    st.session_state.pop('active_dataset_id', None)
+    st.session_state.pop('active_dataset_name', None)
+    from platform_core.workspace_session import set_workspace_query_params
+    set_workspace_query_params(st.query_params, st.session_state.get('active_project_id'), None)
     st.session_state['data']=df
     st.session_state['raw_data_snapshot']=df.copy(deep=True)
     st.session_state['cleaning_log']=[]
@@ -83,9 +91,39 @@ with st.sidebar:
     upload=st.file_uploader('Import phenotype dataset',type=['csv','parquet','pq','xlsx','xls'],help='Upload CSV, Parquet or Excel data.')
     if upload is not None:
         try:
-            activate(load_uploaded_data(upload),upload.name,species_labels[selected_species])
-            st.success('Dataset loaded')
-        except Exception as e: st.error(f'Unable to load dataset: {e}')
+            upload_bytes = upload.getvalue()
+            upload_signature = hashlib.sha256(upload_bytes + species_labels[selected_species].encode("utf-8")).hexdigest()
+            if st.session_state.get("_sidebar_upload_signature") != upload_signature:
+                activate(load_uploaded_data(upload), upload.name, species_labels[selected_species])
+                st.session_state["_sidebar_upload_signature"] = upload_signature
+            st.success('Temporary dataset loaded')
+            st.caption('This sidebar upload is session-only until you save it to a project. It will not survive a browser refresh by itself.')
+            active_project_id = st.session_state.get("active_project_id")
+            if active_project_id and st.button("Save upload to active project", key="save_sidebar_upload_to_project", use_container_width=True):
+                from platform_core import storage as project_storage
+                from platform_core.workspace_session import set_workspace_query_params
+                from platform_core.species import infer_species_roles
+                working_df = st.session_state["data"]
+                working_species = st.session_state.get("species", species_labels[selected_species])
+                protocol = st.session_state.get("measurement_protocol", {}) or {}
+                saved = project_storage.save_dataset(
+                    principal.tenant_id, principal.subject, active_project_id,
+                    upload.name, upload_bytes, working_df, working_species, protocol,
+                )
+                roles = infer_species_roles(working_df.columns, working_species)
+                project_storage.save_dataset_configuration(
+                    principal.tenant_id, principal.subject, active_project_id,
+                    saved["id"], working_species, roles, protocol,
+                )
+                st.session_state["active_dataset_id"] = saved["id"]
+                st.session_state["active_dataset_name"] = upload.name
+                st.session_state["roles"] = roles
+                set_workspace_query_params(st.query_params, active_project_id, saved["id"])
+                st.success("Dataset saved to project storage.")
+                st.rerun()
+            elif not active_project_id:
+                st.info("Open a research project first, then save this upload from the Project Workspace.")
+        except Exception as e: st.error(f'Unable to load or save dataset: {e}')
     if st.button('Load example sheep dataset',use_container_width=True):
         activate(pd.read_csv(DATA_PATH),DATA_PATH.name,'sheep');st.rerun()
     catalogue=st.session_state.get('dataset_catalogue',{})

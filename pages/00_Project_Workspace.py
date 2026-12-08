@@ -33,6 +33,13 @@ list_project_versions = store.list_project_versions
 header("Project workspace", "Create, import, manage, version and resume tenant-scoped livestock research projects.", badge="PROJECT LIFECYCLE")
 
 st.caption(f"Storage backend: {'Local SQLite + filesystem' if _backend == 'local' else 'PostgreSQL + S3'}")
+if _backend == "local":
+    st.warning(
+        "Local project storage uses a SQLite database and files on this app instance. "
+        "Browser refresh is now supported, but hosting platforms that replace ephemeral "
+        "containers may lose local files on restart. For production, mount a persistent "
+        "volume or configure the PostgreSQL + S3 backend and verify backups."
+    )
 
 try:
     projects = list_projects(principal.tenant_id, principal.subject)
@@ -69,7 +76,9 @@ with open_tab:
         chosen_dataset_label = st.selectbox("Dataset to restore (optional)", list(dataset_choices), key="open_project_dataset_choice")
         if st.button("Open project", type="primary", key="open_saved_project_action"):
             previous_project_id = st.session_state.get("active_project_id")
-            if previous_project_id != open_project["id"]:
+            if previous_project_id != open_project["id"] or (chosen_dataset is not None and st.session_state.get("active_dataset_id") != chosen_dataset["id"]):
+                from platform_core.workspace_session import clear_dataset_analysis_state
+                clear_dataset_analysis_state(st.session_state)
                 for state_key in ("data", "raw_data_snapshot", "data_name", "active_dataset_name", "roles", "dataset_profile", "active_dataset_id", "active_dataset_key", "cleaning_log", "measurement_protocol", "protocol_instrument", "protocol_method", "protocol_units", "protocol_calibration", "protocol_ref", "protocol_min_duration", "forecast_series", "forecast_results", "ml_benchmark_results", "nested_ml_results", "cluster_metrics", "cluster_labels"):
                     st.session_state.pop(state_key, None)
                 st.session_state.pop("analysis_settings_scope_key", None)
@@ -112,6 +121,11 @@ with open_tab:
             else:
                 for state_key in ("data", "raw_data_snapshot", "data_name", "active_dataset_name", "roles", "dataset_profile", "active_dataset_id", "active_dataset_key", "cleaning_log", "measurement_protocol", "protocol_instrument", "protocol_method", "protocol_units", "protocol_calibration", "protocol_ref", "protocol_min_duration"):
                     st.session_state.pop(state_key, None)
+            from platform_core.workspace_session import set_workspace_query_params
+            set_workspace_query_params(
+                st.query_params, open_project["id"],
+                st.session_state.get("active_dataset_id") if chosen_dataset is not None else None,
+            )
             st.success(f"Opened project: {open_project['name']}")
             st.rerun()
         recent_ids = st.session_state.get("recent_project_ids", [])
@@ -139,6 +153,10 @@ with create_tab:
                 species = next(p.key for p in PROFILES.values() if p.label == species_label)
                 pid = create_project(principal.tenant_id, principal.subject, new_name.strip(), species, description.strip())
                 st.session_state["last_opened_project_id"] = pid
+                from platform_core.workspace_session import set_workspace_query_params
+                set_workspace_query_params(st.query_params, pid, None)
+                from platform_core.workspace_session import clear_dataset_analysis_state
+                clear_dataset_analysis_state(st.session_state)
                 for state_key in ("data", "raw_data_snapshot", "data_name", "active_dataset_name", "roles", "dataset_profile", "active_dataset_id", "active_dataset_key", "cleaning_log", "measurement_protocol", "protocol_instrument", "protocol_method", "protocol_units", "protocol_calibration", "protocol_ref", "protocol_min_duration"):
                     st.session_state.pop(state_key, None)
                 st.session_state["active_project_id"] = pid
@@ -173,12 +191,15 @@ with import_tab:
                 with st.spinner("Importing project metadata and datasets into tenant storage..."):
                     result = import_project_archive(archive_bytes, principal.tenant_id, principal.subject, destination_name, restore_state)
                 st.success(f"Imported '{result['project_name']}' with {result['datasets_imported']} dataset(s) and {result.get('analysis_runs_imported', 0)} analysis run(s). New project ID: {result['project_id']}")
+                from platform_core.workspace_session import clear_dataset_analysis_state, set_workspace_query_params
+                clear_dataset_analysis_state(st.session_state)
                 for state_key in ("data", "raw_data_snapshot", "data_name", "active_dataset_name", "roles", "dataset_profile", "active_dataset_id", "active_dataset_key", "cleaning_log", "measurement_protocol", "protocol_instrument", "protocol_method", "protocol_units", "protocol_calibration", "protocol_ref", "protocol_min_duration"):
                     st.session_state.pop(state_key, None)
                 st.session_state["last_imported_project_id"] = result["project_id"]
                 st.session_state["last_opened_project_id"] = result["project_id"]
                 st.session_state["active_project_id"] = result["project_id"]
                 st.session_state["active_project_name"] = destination_name
+                set_workspace_query_params(st.query_params, result["project_id"], None)
                 st.rerun()
         except Exception as exc:
             st.error(f"Archive validation failed: {exc}")
@@ -228,6 +249,9 @@ with manage_tab:
         choice = st.selectbox("Choose a stored dataset", list(options), key="resume_dataset_choice")
         if st.button("Load dataset and resume analysis", type="primary", key="resume_analysis"):
             selected = options[choice]
+            if st.session_state.get("active_dataset_id") != selected["id"]:
+                from platform_core.workspace_session import clear_dataset_analysis_state
+                clear_dataset_analysis_state(st.session_state)
             df, name, species = load_dataset(principal.tenant_id, project_id, selected["id"], principal.subject)
             st.session_state["data"] = df
             st.session_state["raw_data_snapshot"] = df.copy(deep=True)
@@ -236,6 +260,8 @@ with manage_tab:
             st.session_state["active_dataset_name"] = name
             st.session_state["species"] = species
             st.session_state["active_dataset_id"] = selected["id"]
+            from platform_core.workspace_session import set_workspace_query_params
+            set_workspace_query_params(st.query_params, project_id, selected["id"])
             st.session_state["active_project_id"] = project_id
             st.session_state["analysis_project_scope"] = project_id
             st.session_state["analysis_project_legacy_scope"] = project["name"]
@@ -301,9 +327,39 @@ with data_tab:
             profile = inspect_dataset(df, project["species"])
             metric_row([("RECORDS", f"{len(df):,}", "Rows detected"), ("VARIABLES", str(df.shape[1]), "Columns detected"), ("UNIQUE ANIMALS", str(profile["n_animals"] if profile["n_animals"] is not None else "Not mapped"), "Species adapter inference")])
             st.json({"species": project["species"], "candidate_roles": profile["roles"], "missing_percent": profile["missing_percent"], "duplicate_rows": profile["duplicate_rows"]})
-            if st.button("Save dataset to project storage", type="primary", key="save_project_dataset"):
+            import hashlib
+            upload_digest = hashlib.sha256(raw + json.dumps(protocol, sort_keys=True, default=str).encode("utf-8")).hexdigest()
+            saved_upload_key = f"_saved_project_upload_{project_id}"
+            already_saved = st.session_state.get(saved_upload_key) == upload_digest
+            if already_saved:
+                st.info("This exact upload has already been saved to this project in the current session.")
+            if st.button("Save dataset to project storage", type="primary", key="save_project_dataset", disabled=already_saved):
                 result = save_dataset(principal.tenant_id, principal.subject, project_id, up.name, raw, df, project["species"], protocol)
-                st.success(f"Dataset saved in canonical Parquet format. Storage SHA-256: {result['sha256']}")
+                from platform_core.workspace_session import clear_dataset_analysis_state
+                clear_dataset_analysis_state(st.session_state)
+                from platform_core.species import infer_species_roles
+                roles = infer_species_roles(df.columns, project["species"])
+                store.save_dataset_configuration(
+                    principal.tenant_id, principal.subject, project_id, result["id"],
+                    project["species"], roles, protocol,
+                )
+                st.session_state["data"] = df
+                st.session_state["raw_data_snapshot"] = df.copy(deep=True)
+                st.session_state["cleaning_log"] = []
+                st.session_state["data_name"] = up.name
+                st.session_state["active_dataset_name"] = up.name
+                st.session_state["active_dataset_id"] = result["id"]
+                st.session_state[saved_upload_key] = upload_digest
+                st.session_state["active_project_id"] = project_id
+                st.session_state["active_project_name"] = project["name"]
+                st.session_state["active_project_species"] = project["species"]
+                st.session_state["species"] = project["species"]
+                st.session_state["roles"] = roles
+                st.session_state["measurement_protocol"] = protocol
+                st.session_state["dataset_profile"] = profile
+                from platform_core.workspace_session import set_workspace_query_params
+                set_workspace_query_params(st.query_params, project_id, result["id"])
+                st.success(f"Dataset saved and activated in project storage. Storage SHA-256: {result['sha256']}")
                 st.rerun()
         except Exception as exc:
             st.error(f"Dataset validation/upload failed: {exc}")

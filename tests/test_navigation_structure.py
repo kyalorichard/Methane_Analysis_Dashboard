@@ -34,3 +34,11 @@ def test_pages_32_and_33_render_the_shared_navigation():
     for filename in ("32_Research_Diagnostics_and_Methods.py", "33_Reliability_and_Agreement.py"):
         source = (ROOT / "pages" / filename).read_text(encoding="utf-8")
         assert "render_sidebar_navigation()" in source
+
+
+def test_home_sidebar_upload_is_marked_temporary_and_can_be_saved_to_project():
+    from pathlib import Path
+    source = Path("app.py").read_text(encoding="utf-8")
+    assert "session-only until you save it to a project" in source
+    assert 'Save upload to active project' in source
+    assert "set_workspace_query_params" in source

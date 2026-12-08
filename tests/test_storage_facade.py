@@ -29,3 +29,15 @@ def test_storage_facade_delegates_to_local_backend(monkeypatch, tmp_path):
     project_id = storage.create_project('tenant-test', 'user-test', 'Test project', 'sheep')
     projects = storage.list_projects('tenant-test', 'user-test')
     assert any(p['id'] == project_id for p in projects)
+
+
+def test_local_storage_defaults_are_anchored_to_application_root(monkeypatch):
+    import importlib
+    import platform_core.local_workspace as local_workspace
+    monkeypatch.delenv('LOCAL_PROJECT_STORAGE_DIR', raising=False)
+    monkeypatch.delenv('METHANE_METADATA_DB', raising=False)
+    monkeypatch.delenv('LOCAL_WORKSPACE_DB', raising=False)
+    importlib.reload(local_workspace)
+    app_root = local_workspace.Path(__file__).resolve().parents[1]
+    assert local_workspace.ROOT == (app_root / 'data' / 'local_workspace').resolve()
+    assert local_workspace._db_path() == (app_root / 'data' / 'methane_metadata.sqlite3').resolve()

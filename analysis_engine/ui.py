@@ -664,29 +664,75 @@ def render_sidebar_navigation():
             from platform_core import storage
             from platform_core.auth import require_principal
             principal = require_principal()
+            from platform_core.workspace_session import (
+                restore_workspace_selection, set_workspace_query_params,
+            )
+            # URL selection survives a browser refresh; the backend rechecks access
+            # before restoring any project or dataset bytes.
+            try:
+                restore_workspace_selection(principal, st.query_params, st.session_state, storage)
+            except Exception as restore_exc:
+                st.warning(f"Saved workspace could not be restored: {restore_exc}")
             projects = storage.list_projects(principal.tenant_id, principal.subject)
             if projects:
                 opts = {f"{x['name']} · {x['species'].title()} · {x['id'][:8]}": x for x in projects}
                 labels = list(opts); active = st.session_state.get("active_project_id")
-                default = next((label for label, item in opts.items() if item["id"] == active), labels[0])
+                url_project = st.query_params.get("project_id")
+                preferred = active or url_project
+                default = next((label for label, item in opts.items() if item["id"] == preferred), labels[0])
                 chosen = st.selectbox("Project", labels, index=labels.index(default), key="shared_project_switch")
                 selected_project = opts[chosen]
                 previous_project = st.session_state.get("active_project_id")
                 if previous_project != selected_project["id"]:
+                    from platform_core.workspace_session import clear_dataset_analysis_state
+                    clear_dataset_analysis_state(st.session_state)
                     for state_key in ("data", "raw_data_snapshot", "data_name", "active_dataset_name", "roles", "dataset_profile", "active_dataset_id", "active_dataset_key", "cleaning_log", "central_qc_report", "central_qc_history", "central_qc_rules", "central_qc_working_data", "central_qc_working_actions", "central_qc_working_source_fingerprint", "central_qc_activated_data", "central_qc_activated_source_fingerprint", "measurement_protocol", "protocol_instrument", "protocol_method", "protocol_units", "protocol_calibration", "protocol_ref", "protocol_min_duration", "forecast_series", "forecast_results", "ml_benchmark_results", "nested_ml_results", "cluster_metrics", "cluster_labels"):
                         st.session_state.pop(state_key, None)
                     st.session_state.pop("analysis_settings_scope_key", None)
                     st.session_state.pop("analysis_species_scope", None)
-                    st.session_state.pop("active_dataset_name", None)
+                    st.session_state["active_project_id"] = selected_project["id"]
+                    st.session_state["active_project_name"] = selected_project["name"]
+                    st.session_state["active_project_species"] = selected_project["species"]
+                    st.session_state["analysis_project_scope"] = selected_project["id"]
+                    st.session_state["analysis_species_scope"] = selected_project["species"].lower()
+                    set_workspace_query_params(st.query_params, selected_project["id"], None)
+                    st.rerun()
                 st.session_state["active_project_id"] = selected_project["id"]
                 st.session_state["active_project_name"] = selected_project["name"]
                 st.session_state["active_project_species"] = selected_project["species"]
                 st.session_state["analysis_project_scope"] = selected_project["id"]
                 st.session_state["analysis_species_scope"] = selected_project["species"].lower()
+                datasets = storage.list_datasets(principal.tenant_id, selected_project["id"], principal.subject)
+                dataset_options = {"No dataset loaded": None}
+                dataset_options.update({f"{d['name']} · {int(d.get('row_count') or 0):,} rows · {str(d.get('created_at', ''))[:10]}": d for d in datasets})
+                active_dataset = st.session_state.get("active_dataset_id") or st.query_params.get("dataset_id")
+                dataset_labels = list(dataset_options)
+                dataset_default = next(
+                    (label for label, item in dataset_options.items() if item and item["id"] == active_dataset),
+                    dataset_labels[0] if ("data" in st.session_state and not st.session_state.get("active_dataset_id"))
+                    else next((label for label, item in dataset_options.items() if item), dataset_labels[0]),
+                )
+                dataset_widget_key = f"shared_dataset_switch_{selected_project['id']}_{st.session_state.get('active_dataset_id') or 'none'}"
+                dataset_choice = st.selectbox("Saved dataset", dataset_labels, index=dataset_labels.index(dataset_default), key=dataset_widget_key)
+                selected_dataset = dataset_options[dataset_choice]
+                if selected_dataset and selected_dataset["id"] != st.session_state.get("active_dataset_id"):
+                    set_workspace_query_params(st.query_params, selected_project["id"], selected_dataset["id"])
+                    try:
+                        restore_workspace_selection(principal, st.query_params, st.session_state, storage)
+                    except Exception as load_exc:
+                        st.error(f"Dataset could not be loaded: {load_exc}")
+                    else:
+                        st.rerun()
+                elif selected_dataset is None and st.session_state.get("active_dataset_id"):
+                    set_workspace_query_params(st.query_params, selected_project["id"], None)
+                    from platform_core.workspace_session import clear_dataset_analysis_state
+                    clear_dataset_analysis_state(st.session_state)
+                    for state_key in ("data", "raw_data_snapshot", "data_name", "active_dataset_name", "roles", "dataset_profile", "active_dataset_id", "active_dataset_key"):
+                        st.session_state.pop(state_key, None)
             else:
                 st.caption("No projects available. Create one in Projects & datasets.")
-        except Exception:
-            st.caption("Project selector unavailable; configure access in Projects & datasets.")
+        except Exception as nav_exc:
+            st.caption(f"Project selector unavailable: {nav_exc}")
         catalogue = st.session_state.get("dataset_catalogue", {})
         if catalogue:
             st.caption(f"{len(catalogue)} dataset(s) available in the current session")

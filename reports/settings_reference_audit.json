@@ -11,11 +11,12 @@
   {
     "setting": "study.species",
     "source_references": [
-      "analysis_engine/settings_config.py",
       "analysis_engine/settings_runtime.py",
-      "pages/32_Release_6_Research_Integration.py",
-      "pages/00_Project_Workspace.py",
+      "analysis_engine/settings_config.py",
+      "pages/32_Research_Diagnostics_and_Methods.py",
       "pages/15_Reports_Exports.py",
+      "pages/00_Project_Workspace.py",
+      "pages/01_Data_Quality_QC_Centre.py",
       "pages/16_Species_Protocol_Configuration.py"
     ],
     "static_reference_found": true,
@@ -24,8 +25,8 @@
   {
     "setting": "study.design",
     "source_references": [
-      "analysis_engine/settings_config.py",
-      "analysis_engine/settings_runtime.py"
+      "analysis_engine/settings_runtime.py",
+      "analysis_engine/settings_config.py"
     ],
     "static_reference_found": true,
     "runtime_effect": "not established by static scan"
@@ -41,29 +42,29 @@
   {
     "setting": "study.animal_id",
     "source_references": [
-      "analysis_engine/research_intelligence.py",
       "analysis_engine/settings_runtime.py",
-      "pages/34_Advanced_ML_Explainability.py",
-      "pages/32_Release_6_Research_Integration.py",
-      "pages/08_Group_Comparisons.py",
-      "pages/05_Clustering_PCA.py",
-      "pages/09_Explainability.py",
-      "pages/20_Longitudinal_Emitter_Tracking.py",
-      "pages/30_Advanced_Research_Analytics.py",
-      "pages/23_Integrated_Analysis_Centre.py",
-      "pages/31_Advanced_Inference.py",
-      "pages/37_Time_Series_Forecasting.py",
+      "analysis_engine/research_intelligence.py",
+      "pages/32_Research_Diagnostics_and_Methods.py",
+      "pages/33_Reliability_and_Agreement.py",
+      "pages/38_Conventional_vs_ML_Comparison.py",
       "pages/18_Low_High_Emitter_Reports.py",
-      "pages/07_Repeatability_Reliability.py",
-      "pages/10_Longitudinal_Analysis.py",
-      "pages/25_Research_Model_Lab.py",
-      "pages/17_Scientific_Analysis_Workbench.py",
+      "pages/31_Advanced_Inference.py",
+      "pages/34_Advanced_ML_Explainability.py",
       "pages/28_Research_Intelligence.py",
-      "pages/04_ML_Benchmarking.py",
-      "pages/22_Guided_Research_Workflow.py",
-      "pages/16_Species_Protocol_Configuration.py",
+      "pages/37_Time_Series_Forecasting.py",
+      "pages/09_Explainability.py",
+      "pages/08_Group_Comparisons.py",
       "pages/27_Scientific_Publication_Suite.py",
-      "pages/03_Statistical_Models.py"
+      "pages/03_Statistical_Models.py",
+      "pages/30_Advanced_Research_Analytics.py",
+      "pages/01_Data_Quality_QC_Centre.py",
+      "pages/05_Clustering_PCA.py",
+      "pages/22_Guided_Research_Workflow.py",
+      "pages/20_Longitudinal_Emitter_Tracking.py",
+      "pages/23_Integrated_Analysis_Centre.py",
+      "pages/10_Longitudinal_Analysis.py",
+      "pages/07_Repeatability_Reliability.py",
+      "pages/16_Species_Protocol_Configuration.py"
     ],
     "static_reference_found": true,
     "runtime_effect": "not established by static scan"
@@ -79,8 +80,8 @@
   {
     "setting": "study.date_column",
     "source_references": [
-      "analysis_engine/settings_config.py",
-      "analysis_engine/settings_runtime.py"
+      "analysis_engine/settings_runtime.py",
+      "analysis_engine/settings_config.py"
     ],
     "static_reference_found": true,
     "runtime_effect": "not established by static scan"
@@ -88,8 +89,8 @@
   {
     "setting": "study.round_column",
     "source_references": [
-      "analysis_engine/settings_config.py",
-      "analysis_engine/settings_runtime.py"
+      "analysis_engine/settings_runtime.py",
+      "analysis_engine/settings_config.py"
     ],
     "static_reference_found": true,
     "runtime_effect": "not established by static scan"
@@ -129,8 +130,8 @@
   {
     "setting": "study.instrument",
     "source_references": [
-      "analysis_engine/research_intelligence.py",
-      "analysis_engine/settings_runtime.py"
+      "analysis_engine/settings_runtime.py",
+      "analysis_engine/research_intelligence.py"
     ],
     "static_reference_found": true,
     "runtime_effect": "not established by static scan"
@@ -369,9 +370,9 @@
     "setting": "comparison.group_column",
     "source_references": [
       "analysis_engine/settings_runtime.py",
+      "pages/38_Conventional_vs_ML_Comparison.py",
       "pages/34_Advanced_ML_Explainability.py",
-      "pages/09_Explainability.py",
-      "pages/04_ML_Benchmarking.py"
+      "pages/09_Explainability.py"
     ],
     "static_reference_found": true,
     "runtime_effect": "not established by static scan"
@@ -781,8 +782,8 @@
   {
     "setting": "forecasting.models",
     "source_references": [
-      "analysis_engine/ml.py",
       "analysis_engine/settings_runtime.py",
+      "analysis_engine/ml.py",
       "analysis_engine/time_series_forecasting.py"
     ],
     "static_reference_found": true,

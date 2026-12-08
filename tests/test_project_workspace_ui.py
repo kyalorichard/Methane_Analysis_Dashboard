@@ -22,3 +22,16 @@ def test_project_checkpoint_and_portable_export_remain_available():
     assert 'st.button("Save project checkpoint"' in source
     assert "build_project_archive" in source
     assert 'st.download_button("Download project ZIP"' in source
+
+
+def test_project_workspace_persists_selection_and_activates_saved_dataset():
+    source = Path("pages/00_Project_Workspace.py").read_text(encoding="utf-8")
+    assert "set_workspace_query_params(st.query_params, project_id, result[\"id\"])" in source
+    assert 'st.session_state["active_dataset_id"] = result["id"]' in source
+    assert "save_dataset_configuration" in source
+
+
+def test_shared_sidebar_restores_saved_dataset_after_refresh():
+    source = Path("analysis_engine/ui.py").read_text(encoding="utf-8")
+    assert "restore_workspace_selection(principal, st.query_params, st.session_state, storage)" in source
+    assert 'st.selectbox("Saved dataset"' in source
