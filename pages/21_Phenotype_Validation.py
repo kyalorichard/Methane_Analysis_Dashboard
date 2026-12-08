@@ -4,7 +4,10 @@ import plotly.express as px
 import streamlit as st
 from analysis_engine.ui import header, get_data, metric_row, numeric_cols
 from analysis_engine.service_registry import get_service
-distribution_diagnostics = get_service("phenotype_validation"), group_profile, repeated_measure_diagnostics, correlate_with_covariate
+distribution_diagnostics = get_service("phenotype_validation")
+group_profile = get_service("phenotype_group_profile")
+repeated_measure_diagnostics = get_service("repeated_measure_diagnostics")
+correlate_with_covariate = get_service("phenotype_covariate_association")
 
 from analysis_engine.ui import render_sidebar_navigation
 render_sidebar_navigation()
