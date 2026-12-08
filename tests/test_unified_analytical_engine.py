@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 
 from analysis_engine.blup import fit_animal_blups, make_blup_ml_frame
-from analysis_engine.navigation import PRIMARY_NAVIGATION_GROUPS, SPECIALIST_NAVIGATION_GROUP, navigation_targets
+from analysis_engine.navigation import PRIMARY_NAVIGATION_GROUPS, navigation_targets
 from analysis_engine.result_contracts import validate_result_contract
 from analysis_engine.service_registry import get_service
 from analysis_engine.validation import grouped_regression_result
@@ -73,8 +73,8 @@ def test_navigation_targets_are_unique_and_primary_route_is_compact():
     targets = navigation_targets()
     assert len(targets) == len(set(targets))
     assert len(PRIMARY_NAVIGATION_GROUPS) == 8
-    assert len(navigation_targets(False)) < 25
-    assert SPECIALIST_NAVIGATION_GROUP[0].startswith("SPECIALIST")
+    assert len(navigation_targets()) == sum(len(links) for _, links in PRIMARY_NAVIGATION_GROUPS)
+    assert len(navigation_targets()) == len(set(navigation_targets()))
 
 
 def test_dataset_switch_clears_blup_and_standardised_model_results():

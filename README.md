@@ -17,7 +17,7 @@ The sidebar allows CSV/Excel upload and includes an optional starter dataset: `d
 
 ## Phase 17 — Unified Analytical Engine and end-to-end usability
 
-The primary sidebar now follows eight user-facing stages, with optional specialist/legacy methods grouped separately. Shared descriptive calculations and core model outputs use a common service/result contract. The Statistical Models page now includes animal-level **phenotypic BLUP** extraction, and the Unified Research Model Lab contains an optional BLUP-to-ML proxy workflow. These BLUPs are not genetic breeding values: pedigree/genomic relationships, heritability and genetic prediction are not implemented. See `docs/PHASE17_UNIFIED_ANALYTICAL_ENGINE_REVIEW_2026-12-08.md` for the audit, test results and remaining production checks.
+The primary sidebar now follows eight functional research sections. All 40 analysis pages are distributed under the section that best matches their purpose; there is no separate specialist/legacy catch-all menu. Shared descriptive calculations and core model outputs use a common service/result contract. The Statistical Models page now includes animal-level **phenotypic BLUP** extraction, and the Unified Research Model Lab contains an optional BLUP-to-ML proxy workflow. These BLUPs are not genetic breeding values: pedigree/genomic relationships, heritability and genetic prediction are not implemented. See `docs/PHASE17_UNIFIED_ANALYTICAL_ENGINE_REVIEW_2026-12-08.md` for the audit, test results and remaining production checks.
 
 ## Phase 4 — Longitudinal and repeated-measures analytics
 
@@ -25,7 +25,7 @@ The Longitudinal Analysis workspace now supports long-format Gaussian mixed-effe
 
 ## Modules and navigation
 
-The sidebar follows eight primary stages: research workspace; data preparation; phenotype discovery; statistical inference; machine learning; longitudinal and emitter analysis; advanced research; and scientific reporting. Optional specialist methods and legacy compatibility routes are grouped separately so they do not compete with the standard user journey.
+The sidebar follows eight primary stages: research workspace; data preparation; phenotype discovery; statistical inference; machine learning; longitudinal and emitter analysis; advanced research; and scientific reporting. All analysis functions, including advanced and compatibility views, are discoverable within their relevant functional section. Compatibility views are labelled where appropriate, rather than isolated in a separate catch-all menu.
 
 The Guided Research Workflow provides an eight-step sequence from project setup and measurement metadata through quality control, phenotype exploration, statistical modelling/BLUP, grouped ML, longitudinal assessment and publication outputs.
 

@@ -114,4 +114,4 @@ with blup_tab:
             st.info("Next: open the Unified Research Model Lab and use the ‘BLUP → ML’ section to explore whether independently measured animal-level predictors can predict these phenotypic BLUP proxies. Its validation does not establish genetic prediction.")
 
 st.divider()
-st.page_link("pages/38_Conventional_vs_ML_Comparison.py", label="Optional specialist: matched conventional-versus-ML comparison", icon="⚖️")
+st.page_link("pages/38_Conventional_vs_ML_Comparison.py", label="Open conventional vs ML comparison", icon="⚖️")

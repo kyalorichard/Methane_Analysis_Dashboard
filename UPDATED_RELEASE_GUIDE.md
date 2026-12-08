@@ -4,7 +4,7 @@
 
 ## What changed
 
-- Eight-stage primary navigation with 18 primary destinations; 23 optional specialist/legacy destinations remain reachable in a collapsed section. Overlapping legacy pages are not promoted as separate main workspaces.
+- Eight-section functional navigation with all 40 analysis pages plus the home page available directly under the relevant research area. The separate “Specialist Methods & Legacy Entry Points” catch-all section has been removed. Compatibility views remain labelled and accessible beside related core functions.
 - A professional study overview with animal-level structure, repeated-animal counts, non-finite values, duplicate rows and recommended next steps.
 - Canonical reliability engine in `analysis_engine/reliability.py` for subject–occasion panel construction, balanced-panel ICC, unbalanced long-format ICC(1,1), Bland–Altman agreement and within/between-subject variance.
 - Existing `advanced.py` and `release6.py` function names retained as compatibility adapters so older pages and integrations continue to work.
@@ -52,7 +52,7 @@ pytest -q
 python tools/audit_functional_overlaps.py
 ```
 
-The Phase 17 review environment did not have `pyarrow` or Streamlit installed. The Parquet-specific test file was excluded and live browser/Streamlit Cloud rendering could not be tested. In this environment, 237 tests passed with 9 existing numerical/model convergence warnings. Python compilation passed. Mixed-effects convergence warnings remain visible and must be reviewed rather than suppressed.
+The Phase 17 review environment did not have `pyarrow` or Streamlit installed. The Parquet-specific test file was excluded and live browser/Streamlit Cloud rendering could not be tested. In this environment, 240 tests passed with 9 existing numerical/model convergence warnings. Python compilation passed. Mixed-effects convergence warnings remain visible and must be reviewed rather than suppressed.
 
 ## Phase 17 — Unified Analytical Engine (8 December 2026)
 
@@ -68,4 +68,4 @@ This release is a materially improved research dashboard and codebase, not a ful
 
 ## Updated research workflow navigation
 
-The dashboard uses eight primary workflow groups. All 40 page files plus `app.py` remain reachable exactly once: 18 primary destinations support the standard journey and 23 specialist/legacy destinations are grouped separately. The default path is intentionally smaller for non-technical users. See `docs/PHASE17_UNIFIED_ANALYTICAL_ENGINE_REVIEW_2026-12-08.md` for the audit, implementation and limitations.
+The dashboard uses eight functional research groups. All 40 page files plus `app.py` are linked exactly once in the main navigation. Data import and QC sit under Data Preparation; phenotype exploration, comparison and evidence sit under Phenotype Discovery; modelling and explainability sit under Machine Learning; repeated-measure and emitter tools sit under Longitudinal & Emitter Analysis; advanced methods sit under Advanced Research; and scorecards, run history, comparisons and exports sit under Scientific Reporting. See `docs/PHASE17_HOTFIX2_NAVIGATION_ALIGNMENT_2026-12-08.md` for the change and validation.

@@ -646,13 +646,13 @@ def progress_step(label, complete, detail=""):
 
 
 def render_sidebar_navigation():
-    """Render canonical workflows first and retain older pages as specialist routes."""
-    from .navigation import PRIMARY_NAVIGATION_GROUPS, SPECIALIST_NAVIGATION_GROUP
+    """Render all tools under the main research section matching their function."""
+    from .navigation import PRIMARY_NAVIGATION_GROUPS
 
     apply_style()
     with st.sidebar:
         st.markdown("<div class='brand-lockup'><div class='brand-mark'>M</div><div><div class='brand-name'>Methane Phenotype<br>Analytics</div><div class='brand-sub'>Research workspace</div></div></div>", unsafe_allow_html=True)
-        groups = list(PRIMARY_NAVIGATION_GROUPS) + [SPECIALIST_NAVIGATION_GROUP]
+        groups = list(PRIMARY_NAVIGATION_GROUPS)
         for i, (group, links) in enumerate(groups):
             with st.expander(group, expanded=(i == 0)):
                 for label, target, icon in links:

@@ -1,27 +1,27 @@
 # Research workflow navigation
 
-The primary Streamlit navigation follows eight stages. Each page has one primary navigation location; legacy/specialist pages remain available under the stage where their methods belong.
+The Streamlit sidebar uses eight functional research sections. Every analysis page appears exactly once, under the section that best matches the work performed. The former **SPECIALIST METHODS & LEGACY ENTRY POINTS** catch-all section has been removed. Advanced and compatibility tools remain accessible within the relevant functional section.
 
-| Stage | Primary purpose | Pages |
+| Section | Main functionality | Page destinations |
 |---|---|---|
-| 1. Research workspace | Projects, datasets, research overview, readiness, guided workflow, integrated analysis and run history | Home, 00, 22, 23, 26, 28 |
-| 2. Data preparation | Import, QC, variable mapping, species/protocol setup and phenotype construction | 01, 16, 19, 24 |
-| 3. Phenotype discovery | Descriptive summaries, distributions, phenotype exploration, group comparisons and PCA/clustering | 02, 05, 06, 08 |
-| 4. Statistical inference | Conventional and mixed models, reliability/agreement, phenotype validation, allometry and equivalence | 03, 13, 21, 31, 33 |
-| 5. Machine learning | Benchmarking, nested/grouped validation, research models and explainability | 04, 09, 25, 34 |
-| 6. Longitudinal and emitter analysis | Repeated-round trajectories, emitter groups, persistence and transitions | 10, 18, 20 |
-| 7. Advanced research | Sensitivity, forecasting, advanced methods, harmonisation/meta-analysis, research integration and configuration | 07, 11, 12, 17, 30, 32, 35, 36, 37 |
-| 8. Scientific reporting | Publication suite, reproducibility exports, phenotype evidence scorecard and analysis comparison | 14, 15, 27, 29 |
+| 1. Research workspace | Home, projects, guided workflow, readiness and integrated analysis | app, 00, 22, 23, 28 |
+| 2. Data preparation & quality control | Import, variable mapping, data preparation, QC, protocol configuration and phenotype construction | 01b, 24, 01, 16, 19 |
+| 3. Phenotype discovery & comparison | Descriptive analysis, candidate traits, group comparisons, PCA/clustering, validation and evidence scorecard | 02, 06, 08, 05, 21, 14 |
+| 4. Statistical inference & reliability | Statistical/mixed models, animal phenotypic BLUPs, reliability, repeatability, allometry and equivalence | 03, 33, 07, 31, 13 |
+| 5. Machine learning & model evaluation | Benchmarking, research model lab, explainability, external validation and conventional-vs-ML comparison | 04, 25, 34, 09, 38 |
+| 6. Longitudinal & emitter analysis | Repeated-animal trajectories, emitter cohorts, persistence and transitions | 10, 18, 20 |
+| 7. Advanced research methods | Advanced analytics, diagnostics, sensitivity, forecasting, harmonisation, workbench and model settings | 30, 32, 12, 37, 35, 17, 11, 36 |
+| 8. Scientific reporting & outputs | Publication suite, analysis history, reports, exports and run comparisons | 27, 26, 15, 29 |
 
 ## Navigation and ownership rules
 
-- The sidebar contains exactly the eight workflow sections above.
-- Every Streamlit page is linked once in the primary navigation; the home page is the entry point for the workspace.
-- Reliability and measurement agreement are reached through page 33. Page 07 remains a specialist trajectory view and is labelled as legacy/supplementary.
-- The page 32 integration lab and page 17 workbench remain available for specialist methods, but are not presented as the routine entry point for core workflows.
-- The landing page exposes the same eight stages as quick links, so the first-run experience and sidebar use the same information architecture.
-- Existing page implementations and analysis services are retained; this change reorganizes navigation and entry points, not the underlying statistical estimands or modelling algorithms.
+- The sidebar contains exactly the eight functional sections above.
+- All 40 Streamlit page files and `app.py` are linked exactly once.
+- Compatibility routes remain available beside the corresponding core function and are labelled as compatibility views where appropriate.
+- Advanced methods remain in the Advanced Research section; they are not hidden behind a generic specialist menu.
+- The landing page and guided workflow retain their standard eight-step research journey.
+- This change reorganises navigation and page entry points only. It does not remove analytical functions or change statistical estimands, algorithms or data-processing logic.
 
 ## Validation
 
-`tests/test_navigation_structure.py` checks the eight section labels, verifies that every page appears exactly once in the primary navigation, and checks that the reliability and integration pages render the shared sidebar.
+`tests/test_navigation_structure.py` and `tests/test_navigation_catalog.py` verify the eight sections, unique destinations, complete page coverage and functional placement of compatibility routes.

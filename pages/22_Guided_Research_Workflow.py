@@ -40,7 +40,7 @@ with st.expander("How to use this dashboard if you are not a statistician", expa
 4. Read the short explanation beside each analysis before running it.
 5. Download results only after checking the warnings and scientific limitations.
 
-You do not need to open every specialist page. The main workflow covers the standard research journey; optional specialist methods are grouped separately in the sidebar.""")
+You do not need to open every analysis page. The main workflow covers the standard research journey; additional methods are organised under the relevant research section in the sidebar.""")
     if not has_data:
         st.page_link("pages/00_Project_Workspace.py", label="Start by creating or opening a project", icon="🗂️", use_container_width=True)
 

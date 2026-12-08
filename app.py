@@ -179,7 +179,7 @@ if 'data' not in st.session_state:
         ("04 · Statistical inference", "Mixed models, reliability, allometry and equivalence testing.", "pages/03_Statistical_Models.py", "📐"),
         ("05 · Machine learning", "Benchmarking, animal-grouped validation and explainability.", "pages/34_Advanced_ML_Explainability.py", "🤖"),
         ("06 · Longitudinal & emitter analysis", "Animal trajectories, emitter persistence and transitions.", "pages/20_Longitudinal_Emitter_Tracking.py", "🔁"),
-        ("07 · Advanced research", "Robustness, forecasting, harmonisation and specialist methods.", "pages/30_Advanced_Research_Analytics.py", "🧪"),
+        ("07 · Advanced research", "Robustness, forecasting, harmonisation and advanced research tools.", "pages/30_Advanced_Research_Analytics.py", "🧪"),
         ("08 · Scientific reporting", "Publication outputs, reproducibility manifests and exports.", "pages/27_Scientific_Publication_Suite.py", "📚"),
     ]
     for start in range(0, len(workflow), 2):

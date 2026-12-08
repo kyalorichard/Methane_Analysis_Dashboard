@@ -42,3 +42,10 @@ Review the Phase 16 dashboard for shared calculations, result formats, model val
 - Validate the Streamlit multipage navigation and session-state behaviour in the deployed app.
 - Review all specialist page workflows with representative users to confirm there are no hidden duplicate controls or confusing cross-links.
 - Add a true genetic evaluation module only after pedigree/genotype data contracts, relationship matrices, connectedness and population structure are available.
+
+
+## Hotfix 2 — Functional navigation alignment (8 December 2026)
+
+Following the Phase 17 release, all 40 analysis pages were redistributed across the eight main functional research sections. The separate “SPECIALIST METHODS & LEGACY ENTRY POINTS” menu was removed. Data import/QC, phenotype discovery, statistical inference, machine learning, longitudinal/emitter analysis, advanced methods and scientific reporting now expose their related tools together. Compatibility pages remain accessible beside the relevant function and are labelled where appropriate. This is a navigation-only change; analysis logic and statistical methods were not modified.
+
+Validation for Hotfix 2: Python compilation passed; 240 tests passed with 9 existing numerical/model convergence warnings; all 41 destinations (40 pages plus `app.py`) are linked exactly once. Live Streamlit browser rendering was not available in this environment.
