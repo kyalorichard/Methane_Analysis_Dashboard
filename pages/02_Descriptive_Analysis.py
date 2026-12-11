@@ -143,25 +143,122 @@ with dist_tab:
 
 with group_tab:
     st.subheader("Stratified phenotype distributions")
-    cat_cols = [c for c in analysis_df.columns if c not in selected and (analysis_df[c].nunique(dropna=True) <= 30 or c == animal_col)]
+    # Animal identifiers are keys, not meaningful grouping factors.
+    cat_cols = [
+        c for c in analysis_df.columns
+        if c != animal_col and c not in selected
+        and analysis_df[c].nunique(dropna=True) <= 30
+    ]
     if not cat_cols:
         st.info("No suitable low-cardinality grouping variables were detected.")
     else:
         g1, g2 = st.columns(2)
-        group_col = g1.selectbox("Stratification variable", cat_cols, key="desc_group")
+        group_col = g1.selectbox("Primary grouping variable", cat_cols, key="desc_group")
         outcome = g2.selectbox("Outcome phenotype", selected, key="desc_group_outcome")
+        secondary_options = ["None"] + [c for c in cat_cols if c != group_col]
+        secondary_col = st.selectbox(
+            "Secondary grouping variable (bar colour)", secondary_options,
+            key="desc_group_secondary",
+            help="Choose a second factor such as measurement round, breed, diet or assessor to create clustered bars."
+        )
+        statistic = st.radio(
+            "Bar summary", ["Mean", "Median"], horizontal=True, key="desc_group_stat",
+            help="Mean bars show 95% t confidence intervals; median bars show the interquartile range."
+        )
+
         grouped = grouped_distribution(analysis_df, group_col, outcome)
+        st.markdown("**Primary-group summary**")
         st.dataframe(grouped, use_container_width=True, hide_index=True)
         st.download_button("Download stratified summary", grouped.to_csv(index=False),
                            "stratified_distribution_summary.csv", mime="text/csv")
+
+        st.markdown("**Grouped comparison**")
+        bar_columns = [group_col, outcome]
+        if secondary_col != "None":
+            bar_columns.append(secondary_col)
+        if animal_col and animal_col in analysis_df.columns:
+            bar_columns.append(animal_col)
+        bar_data = analysis_df[bar_columns].copy()
+        bar_data[outcome] = pd.to_numeric(bar_data[outcome], errors="coerce")
+        bar_data = bar_data.replace([np.inf, -np.inf], np.nan).dropna(subset=[group_col, outcome])
+        if secondary_col != "None":
+            bar_data = bar_data.dropna(subset=[secondary_col])
+
+        # In record-level mode, first average repeated records within each animal
+        # and displayed stratum. This prevents animals with more records from
+        # receiving disproportionate weight in the group summaries.
+        strata_cols = [group_col] + ([secondary_col] if secondary_col != "None" else [])
+        if not unit.startswith("Animal-level") and animal_col and animal_col in bar_data.columns:
+            bar_data = (
+                bar_data.groupby(strata_cols + [animal_col], observed=True, dropna=False)[outcome]
+                .mean().reset_index()
+            )
+
+        if bar_data.empty:
+            st.info("No valid observations are available for the selected grouping variables and phenotype.")
+        else:
+            summary = (
+                bar_data.groupby(strata_cols, observed=True, dropna=False)[outcome]
+                .agg(n="count", mean="mean", median="median", sd="std",
+                     q1=lambda x: x.quantile(0.25), q3=lambda x: x.quantile(0.75))
+                .reset_index()
+            )
+            if statistic == "Mean":
+                summary["bar_value"] = summary["mean"]
+                summary["error_plus"] = summary.apply(
+                    lambda r: stats.t.ppf(0.975, r["n"] - 1) * r["sd"] / np.sqrt(r["n"])
+                    if r["n"] > 1 and pd.notna(r["sd"]) else np.nan, axis=1
+                )
+                summary["error_minus"] = summary["error_plus"]
+                error_label = "95% CI"
+            else:
+                summary["bar_value"] = summary["median"]
+                summary["error_plus"] = summary["q3"] - summary["median"]
+                summary["error_minus"] = summary["median"] - summary["q1"]
+                error_label = "IQR"
+
+            if summary[group_col].nunique(dropna=True) > 15:
+                st.warning("The primary grouping variable has more than 15 levels; consider a lower-cardinality factor for a readable chart.")
+            if secondary_col != "None" and summary[secondary_col].nunique(dropna=True) > 12:
+                st.warning("The secondary grouping variable has more than 12 levels; consider a simpler grouping factor.")
+
+            fig_bar = px.bar(
+                summary, x=group_col, y="bar_value",
+                color=secondary_col if secondary_col != "None" else None,
+                barmode="group", text="bar_value",
+                error_y="error_plus", error_y_minus="error_minus",
+                title=f"{statistic} {outcome} by {group_col}"
+                + (f" and {secondary_col}" if secondary_col != "None" else ""),
+                labels={"bar_value": f"{statistic} {outcome}", group_col: group_col}
+            )
+            fig_bar.update_traces(texttemplate="%{y:.2f}", textposition="outside", cliponaxis=False)
+            fig_bar.update_layout(legend_title_text=secondary_col if secondary_col != "None" else None)
+            fig_bar.update_layout(margin=dict(t=70, b=70))
+            st.plotly_chart(style_plotly(fig_bar, 450), use_container_width=True)
+
+            display_summary = summary.copy()
+            display_summary["error_type"] = error_label
+            st.dataframe(display_summary, use_container_width=True, hide_index=True)
+            st.download_button(
+                "Download grouped-bar data (CSV)", display_summary.to_csv(index=False),
+                "grouped_bar_summary.csv", mime="text/csv"
+            )
+
+        st.markdown("**Distribution profile**")
         plot_data = analysis_df[[group_col, outcome]].copy()
         plot_data[outcome] = pd.to_numeric(plot_data[outcome], errors="coerce")
-        plot_data = plot_data.dropna()
+        plot_data = plot_data.replace([np.inf, -np.inf], np.nan).dropna()
         if not plot_data.empty:
             figg = px.violin(plot_data, x=group_col, y=outcome, box=True, points="outliers",
                              title=f"{outcome} distribution by {group_col}", color=group_col)
             st.plotly_chart(style_plotly(figg, 420), use_container_width=True)
-        st.caption("Group confidence intervals are record-level t intervals. With repeated observations per animal, use animal-level summaries or a clustered/mixed model for inferential comparisons.")
+        st.caption(
+            "The grouped bars complement the violin plot: bars compare group means or medians, "
+            "while violins show the underlying distribution. For record-level data, repeated "
+            "measurements are averaged within animal and stratum before bar summaries are calculated. "
+            "Mean bars use 95% t confidence intervals across animals; median bars show the IQR. "
+            "These are descriptive summaries, not adjusted mixed-model comparisons."
+        )
 
 with corr_tab:
     st.subheader("Exploratory phenotype association")
